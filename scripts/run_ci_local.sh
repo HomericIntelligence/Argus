@@ -102,6 +102,7 @@ run_in_container() {
     fi
     local cmd="$*"
     local engine_flags=()
+    local git_flags=()
 
     if [ "${CONTAINER_ENGINE}" = "podman" ]; then
         engine_flags+=( "--userns=keep-id:uid=1000,gid=1000" )
@@ -120,8 +121,25 @@ run_in_container() {
 
     mkdir -p "${HOME}/.cache/pixi"
 
+    # Submodule checkouts store `.git` as a *file* holding a relative gitdir
+    # ("gitdir: ../../.git/modules/<name>"). Mounting only the work tree at
+    # /workspace leaves that path dangling outside the mount, so every git
+    # invocation inside the container dies with "fatal: not a git repository"
+    # (exit 128) — which breaks steps that enumerate tracked files.
+    # Mount the resolved gitdir and point git at it explicitly.
+    if [ -f "${PROJECT_ROOT}/.git" ]; then
+        local real_gitdir
+        real_gitdir="$(cd "${PROJECT_ROOT}" && cd "$(git rev-parse --git-dir)" && pwd)"
+        git_flags+=(
+            --volume "${real_gitdir}:/gitdir:Z"
+            --env GIT_DIR=/gitdir
+            --env GIT_WORK_TREE=/workspace
+        )
+    fi
+
     "${CONTAINER_ENGINE}" run --rm \
         "${engine_flags[@]}" \
+        "${git_flags[@]}" \
         --volume "${PROJECT_ROOT}:/workspace:Z" \
         --volume "${HOME}/.cache/pixi:/home/ci/.cache/pixi:Z" \
         --workdir /workspace \
