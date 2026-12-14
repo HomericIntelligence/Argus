@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Removed silent `admin` fallbacks from `docker-compose.yml` and `justfile`.
+  `docker-compose.yml` now uses `${GF_ADMIN_PASSWORD:?...}` and fails the render
+  when the value is absent; the duplicate `GRAFANA_ADMIN_PASSWORD` name is gone
+  in favour of the single documented `GF_ADMIN_PASSWORD`. `GF_ADMIN_PASSWORD` is
+  deliberately not bound to a Just variable, so `just` reports a missing value
+  through the per-recipe guard that names `.env` rather than through a raw
+  parser error. CI workflows inject `GF_ADMIN_PASSWORD` for compose validation.
+  Regression tests added. (#318, follow-up to #124)
+
 ### Removed
 
 - `.env.example` no longer offers `GRAFANA_ADMIN_PASSWORD`. `docker-compose.yml`
@@ -20,6 +31,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   listing a bare token that reads like a real `.env.example` defect. The
   membership scan also uses a quoted `"$@"` so it stays correct when bash 3.2
   expands an empty `${1+"$@"}` to `0` (the macOS CI runner).
+- `scripts/scrape-agamemnon.sh` resolves `certs/ca.crt` from the repository
+  root instead of the caller's working directory. Since the Prometheus probe
+  now verifies the CA instead of passing `-k`, running the script from outside
+  the repo root made curl fail on a missing file and the operator saw
+  "run 'just start' first" instead of the real cause.
+- `just test-scrape` and `just reload-prometheus` verify the Argus CA against
+  Prometheus' HTTPS endpoint rather than bypassing certificate validation, and
+  AGENTS.md Operator Note 8 now describes that path.
 - CI `Test exporter` job now installs `just`, so tests that shell out to
   `just` (e.g. `TestJustRecipeGuard`) no longer fail with `FileNotFoundError`.
 - CI `Lint Python` job pins `ruff==0.16.4` to stop unpinned-install drift

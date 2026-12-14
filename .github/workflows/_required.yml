@@ -71,6 +71,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      GF_ADMIN_PASSWORD: ci-validation-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -107,7 +109,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Run markdownlint-cli2
-        uses: DavidAnson/markdownlint-cli2-action@21c1be1b93ad9ed58fa840aacc3f279cde2a72ff  # v20.0.0
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7  # v20.0.0
         with:
           globs: "**/*.md"
           config: ".markdownlint.yaml"
@@ -118,6 +120,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      GF_ADMIN_PASSWORD: ci-validation-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -151,6 +155,8 @@ jobs:
     needs: lint
     permissions:
       contents: read
+    env:
+      GF_ADMIN_PASSWORD: ci-validation-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Skip if no justfile
@@ -191,6 +197,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      GF_ADMIN_PASSWORD: ci-validation-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -230,7 +238,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-14
+          # macos-14 was retired by GitHub on 2026-11-02 — jobs with that label
+          # are cancelled with no runner ever assigned (zero steps). macos-15
+          # is the current arm64 hosted label.
+          - runner: macos-15
             platform: osx-arm64
           - runner: windows-latest
             platform: win-64
@@ -242,7 +253,7 @@ jobs:
       # Cross-platform lock-file validation: exercises the osx-arm64 / win-64
       # solves declared in pixi.toml before they reach main.
       - name: Setup pixi
-        uses: prefix-dev/setup-pixi@f00437f565399d418b0acc85936d12c1fb668347  # v0.10.1
+        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e  # v0.11.3
         with:
           pixi-version: v0.70.2
           cache: true
@@ -253,9 +264,9 @@ jobs:
       # skipped on Windows because parts of the unit suite depend on POSIX
       # shell/bash scripts (e.g. tests/test_backup_restore.py,
       # tests/test_htpasswd_security.py). osx-64 is omitted entirely
-      # (GitHub-hosted macOS runners are Apple-silicon from macos-14 onward).
+      # (the hosted arm64 image is the only macOS runner we exercise).
       - name: Run unit tests
-        if: matrix.runner == 'macos-14'
+        if: matrix.platform == 'osx-arm64'
         run: pixi run pytest tests/ -v
 
   integration-tests:
@@ -264,6 +275,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      GF_ADMIN_PASSWORD: ci-validation-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -311,6 +324,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      GF_ADMIN_PASSWORD: ci-validation-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -343,6 +358,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      GF_ADMIN_PASSWORD: ci-validation-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -375,6 +392,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      GF_ADMIN_PASSWORD: ci-validation-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -438,6 +457,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      GF_ADMIN_PASSWORD: ci-validation-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

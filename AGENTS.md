@@ -207,8 +207,11 @@ These are easy-to-miss preconditions and runtime behaviours that operators
 new to the stack frequently trip on:
 
 1. **Copy `.env.example` to `.env` first.** `just start` and `docker compose`
-   both load `.env`; without it Grafana silently falls back to its
-   built-in `admin:admin` credentials.
+   both load `.env`; without it the stack refuses to start. `docker compose`
+   fails the render on an unset `GF_ADMIN_PASSWORD` (`:?`), and the
+   `import-dashboards` recipe and `scripts/import-dashboards.sh` each reject it
+   by name with a message that points at `.env`.
+   `check-grafana-password.sh` warns on weak values (`admin`, `changeme`).
 2. **`/tmp/hermes.log` must exist on the host before `just start`.** Promtail
    bind-mounts the file. If it is missing, Docker creates an empty
    *directory* at that path, which silently breaks the mount. Run
@@ -243,11 +246,12 @@ new to the stack frequently trip on:
    directly over its internal HTTPS endpoint (`https://argus-grafana:3000`);
    both sit inside the trust boundary on the `argus` bridge, so routing
    through the proxy would add no security.
-8. **`just test-scrape` requires the stack to be running.** After the host
-   port for Prometheus was removed, `test-scrape` runs the query *inside*
-   the prometheus container via `docker exec`. Use `just debug-prometheus`,
-   `just debug-loki`, and `just debug-grafana-proxy` for ad-hoc inspection
-   (these wrappers exec into the respective containers).
+8. **`just test-scrape` requires the stack to be running.** Prometheus serves
+   HTTPS only, so `test-scrape` and `reload-prometheus` query it from the host
+   through its loopback-bound `127.0.0.1:9090` port with
+   `--cacert certs/ca.crt` rather than exec'ing into the container. Use
+   `just debug-prometheus`, `just debug-loki`, and `just debug-grafana-proxy`
+   for ad-hoc inspection (these wrappers exec into the respective containers).
 9. **`just backup` / `just restore` need a running compose project.** The
    restore script calls `docker compose stop` to quiesce services before
    replacing volume data; on a cold host with no containers, the stop is a
@@ -333,6 +337,7 @@ All metrics include `# HELP` and `# TYPE` lines.
 Argus/
 ├── configs/
 │   ├── prometheus.yml        # Scrape configs
+│   ├── prometheus-web.yml    # Prometheus HTTPS web server config
 │   ├── alertmanager.yml      # Alertmanager routing config
 │   ├── loki.yml              # Loki server config
 │   ├── promtail.yml          # Log scraping config
