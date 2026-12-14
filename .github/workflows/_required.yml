@@ -230,7 +230,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-14
+          # macos-14 was retired by GitHub on 2026-11-02 — jobs with that label
+          # are cancelled with no runner ever assigned (zero steps). macos-15
+          # is the current arm64 hosted label.
+          - runner: macos-15
             platform: osx-arm64
           - runner: windows-latest
             platform: win-64
@@ -253,9 +256,9 @@ jobs:
       # skipped on Windows because parts of the unit suite depend on POSIX
       # shell/bash scripts (e.g. tests/test_backup_restore.py,
       # tests/test_htpasswd_security.py). osx-64 is omitted entirely
-      # (GitHub-hosted macOS runners are Apple-silicon from macos-14 onward).
+      # (the hosted arm64 image is the only macOS runner we exercise).
       - name: Run unit tests
-        if: matrix.runner == 'macos-14'
+        if: matrix.platform == 'osx-arm64'
         run: pixi run pytest tests/ -v
 
   integration-tests:
