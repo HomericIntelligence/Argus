@@ -17,8 +17,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   parser error. CI workflows inject `GF_ADMIN_PASSWORD` for compose validation.
   Regression tests added. (#318, follow-up to #124)
 
+### Removed
+
+- `.env.example` no longer offers `GRAFANA_ADMIN_PASSWORD`. `docker-compose.yml`
+  has read `GF_ADMIN_PASSWORD` for Grafana since #662, so the second name was a
+  dead knob that the new env-doc drift gate would otherwise have required the
+  agent contract to document.
+
 ### Fixed
 
+- `scripts/check-env-docs.sh` reverse-drift failures now report the offending
+  `AGENTS.md` line and name `DOC_ONLY_ALLOWLIST` as the escape hatch, instead of
+  listing a bare token that reads like a real `.env.example` defect. The
+  membership scan also uses a quoted `"$@"` so it stays correct when bash 3.2
+  expands an empty `${1+"$@"}` to `0` (the macOS CI runner).
 - `scripts/scrape-agamemnon.sh` resolves `certs/ca.crt` from the repository
   root instead of the caller's working directory. Since the Prometheus probe
   now verifies the CA instead of passing `-k`, running the script from outside
