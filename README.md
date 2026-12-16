@@ -8,8 +8,8 @@ components of the HomericIntelligence ecosystem.
 
 ## What Gets Monitored
 
-- **ProjectAgamemnon**: Agent health (`/v1/health`), agent list (`/v1/agents`)
-- **ProjectNestor**: Research pipeline health (`/v1/health`)
+- **Agamemnon**: Agent health (`/v1/health`), agent list (`/v1/agents`)
+- **Nestor**: Research pipeline health (`/v1/health`)
 - **NATS**: Message rates, JetStream storage, subject counts (port 8222)
 - **Nomad**: Job and allocation metrics (port 4646)
 - **Containers**: All Podman/Docker container logs via Promtail
