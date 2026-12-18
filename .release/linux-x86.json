@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "repository": "HomericIntelligence/Argus",
+  "description": "Argus exporter bundle validated on Linux x86-64 (tag release retained in release.yml with Atlas image publication)",
+  "version": {
+    "tag_pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$",
+    "sources": [
+      {
+        "type": "toml",
+        "path": "pixi.toml",
+        "key": "workspace.version"
+      }
+    ]
+  },
+  "notes": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "name": "exporter-bundle",
+      "profile": "bundle",
+      "runner": "ubuntu-24.04",
+      "timeout_minutes": 15,
+      "build": "set -euo pipefail\ntag=\"v${RELEASE_VERSION}\"\nmkdir -p \"dist/argus-exporter-${tag}\"\ncp exporter/exporter.py exporter/Dockerfile \"dist/argus-exporter-${tag}/\"\ntar -czf \"dist/argus-exporter-${tag}.tar.gz\" -C dist \"argus-exporter-${tag}\"",
+      "smoke": "set -euo pipefail; tmp=$(mktemp -d); trap 'rm -rf \"$tmp\"' EXIT; tar -xzf \"dist/argus-exporter-v${RELEASE_VERSION}.tar.gz\" -C \"$tmp\"; test -s \"$tmp/argus-exporter-v${RELEASE_VERSION}/exporter.py\"; test -s \"$tmp/argus-exporter-v${RELEASE_VERSION}/Dockerfile\"; python3 -m py_compile \"$tmp/argus-exporter-v${RELEASE_VERSION}/exporter.py\"",
+      "artifacts": [
+        "dist/argus-exporter-*.tar.gz"
+      ],
+      "sbom": true,
+      "sbom_path": "exporter",
+      "publish": [
+        "github"
+      ]
+    }
+  ]
+}
